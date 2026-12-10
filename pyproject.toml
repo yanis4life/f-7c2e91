@@ -9,9 +9,9 @@ packages = [{include = "app"}]
 python = ">=3.11,<3.14"
 httpx = ">=0.28,<0.29"
 PyYAML = ">=6.0.2,<7"
-Pillow = ">=11,<13"
+Pillow = ">=13,<14"
 numpy = ">=2,<3"
-moviepy = ">=2.2,<3"
+moviepy = {git = "https://github.com/Zulko/moviepy.git", rev = "211e4b15f6ce4f34a6a9efbfff40590e43a68f77"}
 APScheduler = ">=3.11,<4"
 boto3 = ">=1.35,<2"
 python-dotenv = ">=1.0,<2"
