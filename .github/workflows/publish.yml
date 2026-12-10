@@ -34,10 +34,3 @@ jobs:
           context: .
           push: true
           tags: ${{ steps.ref.outputs.image }}
-  deploy:
-    needs: image
-    if: vars.RUN_MODE == 'server' && vars.AUTOMATION_ENABLED == 'true'
-    uses: ./.github/workflows/deploy.yml
-    with:
-      image_ref: ${{ needs.image.outputs.image }}
-    secrets: inherit

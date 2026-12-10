@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   tick:
-    if: vars.AUTOMATION_ENABLED == 'true' && vars.RUN_MODE != 'server'
+    if: vars.AUTOMATION_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

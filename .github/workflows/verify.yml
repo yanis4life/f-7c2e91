@@ -71,4 +71,4 @@ jobs:
           python-version: '3.12'
       - run: pip install poetry==2.2.1
       - run: poetry install --no-interaction
-      - run: poetry run pip-audit --disable-pip
+      - run: poetry run pip-audit --skip-editable
