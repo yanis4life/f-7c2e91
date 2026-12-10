@@ -39,3 +39,19 @@ def test_checkpoints_only_after_commit(tmp_path):
     assert snapshots == ["queued"]
     with pytest.raises(ValueError):
         db.update("one", password="bad")
+
+
+def test_bounded_retry_respects_backoff_and_excludes_review(tmp_path):
+    db = Database(tmp_path/"state.sqlite")
+    db.enqueue("one", "tech")
+    assert db.claim()["attempts"] == 0
+    db.update("one", status="failed", retry_after=10**12)
+    assert db.claim() is None
+    db.update("one", retry_after=0)
+    assert db.claim()["attempts"] == 1
+    db.update("one", status="failed")
+    assert db.claim()["attempts"] == 2
+    db.update("one", status="failed")
+    assert db.claim() is None
+    db.update("one", status="review", attempts=0)
+    assert db.claim() is None

@@ -98,7 +98,7 @@ class Bot:
                     {"id": "preview", "media": {"type": "video", "media": url}}])
         elif action == "retry":
             with self.db.connect() as conn:
-                count = conn.execute("UPDATE jobs SET status='queued' WHERE status='failed' "
+                count = conn.execute("UPDATE jobs SET status='queued', attempts=0, retry_after=0 WHERE status='failed' "
                                      "AND container_id IS NULL").rowcount
             self.say(f"<p>أعيدت جدولة {count} طلبات آمنة. الطلبات الغامضة تحتاج مراجعة Meta.</p>")
         else:

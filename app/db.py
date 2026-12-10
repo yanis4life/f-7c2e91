@@ -25,6 +25,11 @@ class Database:
                     used INTEGER NOT NULL DEFAULT 0
                 );
             """)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(jobs)")}
+            if "attempts" not in columns:
+                conn.execute("ALTER TABLE jobs ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
+            if "retry_after" not in columns:
+                conn.execute("ALTER TABLE jobs ADD COLUMN retry_after REAL NOT NULL DEFAULT 0")
 
     @contextmanager
     def connect(self):
@@ -50,7 +55,8 @@ class Database:
 
     def update(self, job_id: str, **fields):
         if not fields or set(fields) - {
-            "status", "payload", "content_key", "video_url", "container_id", "media_id", "error"
+            "status", "payload", "content_key", "video_url", "container_id", "media_id", "error",
+            "attempts", "retry_after"
         }:
             raise ValueError("Invalid job fields")
         fields["updated"] = time.time()
@@ -66,9 +72,13 @@ class Database:
     def claim(self):
         with self.connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
-            row = conn.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
+            row = conn.execute(
+                "SELECT * FROM jobs WHERE status='queued' OR "
+                "(status='failed' AND attempts<3 AND retry_after<=?) ORDER BY created LIMIT 1",
+                (time.time(),),
+            ).fetchone()
             if row:
-                conn.execute("UPDATE jobs SET status='generating', updated=? WHERE id=?",
+                conn.execute("UPDATE jobs SET status='generating', attempts=attempts+1, updated=? WHERE id=?",
                              (time.time(), row["id"]))
                 return dict(row)
 

@@ -92,7 +92,7 @@ class Pipeline:
             latest = self.db.get(job["id"])
             ambiguous = latest["status"] == "publish_requested"
             self.db.update(job["id"], status="review" if ambiguous else "failed",
-                           error=type(error).__name__)
+                           error=type(error).__name__, retry_after=time.time()+60*(2**job["attempts"]))
             self.telegram.notify("تعذر النشر", f'{job["id"]}: {type(error).__name__}')
         finally:
             shutil.rmtree(directory, ignore_errors=True)
