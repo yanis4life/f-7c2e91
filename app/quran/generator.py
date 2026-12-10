@@ -92,8 +92,8 @@ class QuranGenerator:
         shade = Image.new("RGB", image.size, c["bg_main"])
         image = Image.blend(image, shade, 0.48)
         d = ImageDraw.Draw(image)
-        font = self.theme.font("arabic", 68)
-        small = self.theme.font("arabic", 40)
+        font = self.theme.font("quran", 68)
+        small = self.theme.font("quran", 40)
         lines, line, width = [], [], 0
         for word in entry["words"]:
             word_width = d.textlength(word["text"], font=font, direction="rtl") + 22

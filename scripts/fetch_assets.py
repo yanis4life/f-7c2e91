@@ -5,6 +5,8 @@ ROOT = Path("assets/fonts")
 FILES = {
     "Inter.ttf": "ofl/inter/Inter%5Bopsz,wght%5D.ttf",
     "JetBrainsMono.ttf": "ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf",
+    "NotoSansArabic.ttf": "ofl/notosansarabic/NotoSansArabic%5Bwdth,wght%5D.ttf",
+    "NotoSansArabic.LICENSE.txt": "ofl/notosansarabic/OFL.txt",
     "AmiriQuran.ttf": "ofl/amiriquran/AmiriQuran-Regular.ttf",
     "Inter.LICENSE.txt": "ofl/inter/OFL.txt",
     "JetBrainsMono.LICENSE.txt": "ofl/jetbrainsmono/OFL.txt",

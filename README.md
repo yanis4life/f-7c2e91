@@ -118,7 +118,7 @@ Dockerfile
 
 `Verify` يجري compileall وRuff وpytest على Python 3.11 و3.13، ويدقق colorizer ويبني حزمة Poetry. وظيفة render تستخدم Python 3.12 وتنتج `preview.png` و`mock.mp4` داخل Artifact اسمه `preview`. يفحص ffprobe الأبعاد H.264 وyuv420p. وظيفة security تستخدم pip-audit لفحص التبعيات المثبتة، وقد تتطلب تحديث lock عند ظهور ثغرات جديدة. لا تستعمل هذه الاختبارات أي مفتاح لخدماتك ولا تنشر إلى Instagram.
 
-المعاينة الصامتة مدتها ثماني ثوان لاختبار التصميم فقط. الإنتاج يستخدم صوتا فعليا ومدته 20 إلى 60 ثانية. الخطوط Inter وJetBrains Mono وAmiri Quran تُحمّل آليا في GitHub وأثناء بناء Docker من مستودع Google Fonts مع رخص SIL OFL؛ يحتفظ البناء بنصوص الرخص. تحتاج العربية Pillow المبني مع RAQM.
+المعاينة الصامتة مدتها ثماني ثوان لاختبار التصميم فقط. الإنتاج يستخدم صوتا فعليا ومدته 20 إلى 60 ثانية. الخطوط Inter وJetBrains Mono وNoto Sans Arabic وAmiri Quran تُحمّل آليا في GitHub وأثناء بناء Docker من مستودع Google Fonts مع رخص SIL OFL؛ يحتفظ البناء بنصوص الرخص. تحتاج العربية Pillow المبني مع RAQM.
 
 الأوامر التالية للتطوير أو داخل runner؛ لا يلزم تنفيذها على هاتفك:
 

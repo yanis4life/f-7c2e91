@@ -22,7 +22,7 @@ ruff = ">=0.11,<1"
 pip-audit = ">=2.9,<3"
 
 [tool.poetry.scripts]
-frame = "app.main:main"
+frame = "app.main:entrypoint"
 
 [tool.ruff]
 target-version = "py311"

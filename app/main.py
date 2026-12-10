@@ -99,8 +99,12 @@ def main():
             thread.start()
             telegram.notify("الخدمة تعمل", "البحث والجدولة والإدارة جاهزة.")
             try:
+                last_reconcile = 0.0
                 while not stop.is_set():
                     try:
+                        if time.monotonic()-last_reconcile >= 300:
+                            pipeline.reconcile()
+                            last_reconcile = time.monotonic()
                         if not pipeline.run_one():
                             stop.wait(2)
                     except Exception as error:
@@ -114,5 +118,13 @@ def main():
             lock.close()
 
 
+def entrypoint():
+    try:
+        main()
+    except Exception as error:
+        logging.error("Service stopped: %s", type(error).__name__)
+        raise SystemExit(1) from None
+
+
 if __name__ == "__main__":
-    main()
+    entrypoint()

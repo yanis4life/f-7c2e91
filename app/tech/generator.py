@@ -17,7 +17,7 @@ class Theme:
         self.strict = strict
 
     def font(self, kind, size):
-        family = {"arabic": "AmiriQuran", **self.fonts}[kind]
+        family = {"arabic": "NotoSansArabic", "quran": "AmiriQuran", **self.fonts}[kind]
         name = family.replace(" ", "") + ".ttf"
         path = self.font_dir / name
         if not path.exists():
@@ -98,7 +98,7 @@ class TechRenderer:
             y = 570 + row * 45
             d.text((112, y), str(row+1), font=mono, fill=c["text_muted"])
             x = 176
-            tokens = re.findall(r'"[^"\n]*"?|\b(?:const|let|var|log|function|return)\b|[^"\s]+|\s+', line)
+            tokens = re.findall(r'"[^"\n]*"?|\b(?:const|let|var|log|function|return)\b|[A-Za-z_$][\w$]*|\s+|.', line)
             for token in tokens:
                 key = "syntax_string" if token.startswith('"') else (
                     "syntax_keyword" if token in {"const", "let", "var", "log", "function", "return"}
