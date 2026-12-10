@@ -1,0 +1,44 @@
+name: Operate
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      post:
+        type: choice
+        options: ['none', 'tech', 'quran']
+        default: 'none'
+        description: Content to publish now
+permissions:
+  contents: read
+concurrency:
+  group: operations
+  cancel-in-progress: false
+jobs:
+  tick:
+    if: vars.AUTOMATION_ENABLED == 'true' && vars.RUN_MODE != 'server'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libraqm0
+      - run: pip install poetry==2.2.1
+      - run: poetry install --only main --no-interaction
+      - run: poetry run python scripts/fetch_assets.py
+      - name: Run service tick
+        env:
+          APP_ENV: ${{ secrets.APP_ENV }}
+          POST_KIND: ${{ inputs.post }}
+        run: |
+          umask 077
+          python -c 'import os,pathlib; pathlib.Path(".env").write_text(os.environ["APP_ENV"])'
+          if [ "$POST_KIND" = tech ] || [ "$POST_KIND" = quran ]; then
+            poetry run python -m app.main tick --cloud --poll-seconds 45 --post "$POST_KIND"
+          else
+            poetry run python -m app.main tick --cloud --poll-seconds 45
+          fi
+      - if: always()
+        run: rm -f .env

@@ -1,0 +1,43 @@
+name: Deploy service
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      image_ref:
+        required: true
+        type: string
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: operations
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: vars.RUN_MODE == 'server'
+    environment: production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          TARGET_HOST: ${{ secrets.DEPLOY_HOST }}
+          TARGET_USER: ${{ secrets.DEPLOY_USER }}
+          APP_ENV: ${{ secrets.APP_ENV }}
+          IMAGE: ${{ inputs.image_ref || format('ghcr.io/{0}:{1}', github.repository, github.sha) }}
+          REGISTRY_TOKEN: ${{ github.token }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          python -c 'import os,pathlib; pathlib.Path.home().joinpath(".ssh/id_ed25519").write_text(os.environ["SSH_KEY"]); pathlib.Path.home().joinpath(".ssh/known_hosts").write_text(os.environ["KNOWN_HOSTS"]); pathlib.Path("deploy/.env").write_text(os.environ["APP_ENV"] + "\nSERVICE_IMAGE=" + os.environ["IMAGE"] + "\n")'
+          chmod 600 ~/.ssh/id_ed25519
+          ssh "$TARGET_USER@$TARGET_HOST" 'mkdir -p ~/frame-service && chmod 700 ~/frame-service'
+          printf '%s' "$REGISTRY_TOKEN" | ssh "$TARGET_USER@$TARGET_HOST" "docker login ghcr.io -u '$REGISTRY_USER' --password-stdin"
+          scp deploy/compose.yaml deploy/.env "$TARGET_USER@$TARGET_HOST:frame-service/"
+          ssh "$TARGET_USER@$TARGET_HOST" 'cd ~/frame-service && docker compose --env-file .env -f compose.yaml pull && docker compose --env-file .env -f compose.yaml up -d --remove-orphans && docker logout ghcr.io'
+      - if: always()
+        run: rm -f deploy/.env ~/.ssh/id_ed25519

@@ -1,0 +1,14 @@
+colors:
+  bg_main: "#121412"
+  bg_card: "#1A1D1A"
+  border_card: "#2A2E2A"
+  text_primary: "#E2E8E2"
+  text_muted: "#7A857A"
+  accent_green: "#C4F078"
+  text_on_accent: "#000000"
+  syntax_keyword: "#B4E1FF"
+  syntax_string: "#C4F078"
+  syntax_var: "#E2E8E2"
+fonts:
+  heading: "Inter"
+  code: "JetBrains Mono"
